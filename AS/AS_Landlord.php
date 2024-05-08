@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -26,6 +28,7 @@
         <?php
             session_start(); // 啟動 session
 
+
             // 檢查使用者是否已登入，如果未登入則重新導向到其他頁面
             if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                 $identity = "訪客";
@@ -37,7 +40,9 @@
             $uid = $_SESSION['uid'];
             }
 
+
             if (isset($identity) && $identity !== "SYS" && $identity !== "訪客") {
+
 
                 switch ($identity){
                     case "S":
@@ -49,13 +54,14 @@
                     case "L":
                         $sql_query = "select l_name as name from landlord where uid='" . $uid . "'";
 
+
                         break;
                 }
                 $result = mysql_query($sql_query);
                 $row = mysql_fetch_array($result);
                 $name = $row["name"];
             }
-            ?>
+        ?>
         <!-- Responsive navbar-->
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
             <div class="container">
@@ -64,10 +70,11 @@
                 <div class="collapse navbar-collapse" id="navbarSupportedContent">
                     <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
 
+
                         <li class="nav-item"><a class="nav-link" href="../index02.php">Home</a></li>
                         <!--<li class="nav-item"><a class="nav-link" href="#!">About</a></li>-->
                         <!--<li class="nav-item"><a class="nav-link" href="#!">sign in</a></li>-->
-                        
+                       
                         <li class="nav-item"><a class="nav-link active" aria-current="page" href="AS_Home.php">廣告</a></li>
                         <!-- <li class="nav-item"><a class="nav-link active" aria-current="page" href="AS_OBJ.php">物件評價</a></li> -->
                         <?php
@@ -94,14 +101,15 @@
                         echo '<span style="color:#b0c4de; display: inline;">訪客</span>';
                     }
 
+
                     if (isset($identity) && $identity !== "SYS"&& $identity !== "訪客") {
                         echo '<br>';
                         echo '<span style="color:#b0c4de; display: inline;">使用者姓名：</span><span style="color:#b0c4de; display: inline;">' . $name . '</span>';
                     }
                 ?>
             </p>
-            
-            
+           
+           
                     </ul>
                 </div>
             </div>
@@ -115,53 +123,58 @@
             </div>
         </header>
 
-        
+
+       
         <!-- Page content-->
         <div class="container">
             <div class="row">
                 <!-- Blog entries-->
-                
+               
                 <!-- Side widgets-->
                 <div class="col-lg-4">
-                    
+                   
                     <!-- Side widget-->
                     <div class="card mb-4">
                         <div class="card-header">personal profile</div>
                         <?php
                             if (!empty($identity) && !empty($uid)) {
                                 if ($identity === "L") {
-                                    // 查房東訊息
+                                    // 設定查詢的資料表和欄位
                                     $table = "landlord";
                                     $columns = "uid, l_name, l_gender, l_phone, l_line";
                                 }
-                            
+
+
                                 // SQL 查詢
                                 $sql_query = "SELECT $columns FROM `$table` WHERE uid = '$uid'";
-                                if ($identity === "L") {
-                                    $sql_query = "SELECT $columns FROM `$table` WHERE uid = '$uid'";
-                                }
-                            
                                 $result = mysql_query($sql_query);
-                            
+
+
                                 if ($result) {
-                                    // 輸出查詢結果
+                                    // 輸出查詢結果表單
                                     while ($row = mysql_fetch_assoc($result)) {
-                                        // 输出指定的列
                                         echo '<div class="card-body">';
+                                        echo '<form method="post" action="update_landlord.php">'; // 修改後的資料提交到 update.php
                                         foreach ($row as $key => $value) {
                                             if ($key === "uid" || $key === "uid") {
                                                 $key_text = "UID";
                                             } else if ($key === "l_name") {
                                                 $key_text = "姓名";
                                             } else if ($key === "l_gender") {
-                                                $key_text = "性別";    
+                                                $key_text = "性別";
                                             } else if ($key === "l_phone") {
                                                 $key_text = "電話";
                                             } else if ($key === "l_line") {
                                                 $key_text = "lineID";
                                             }
-                                            echo "$key_text: $value <br>";
+                                            // 輸出表單欄位，讓使用者修改資料
+                                            if(!($key==="uid")){
+                                                echo "$key_text: <input type='text' name='$key' value='$value'><br>";
+                                            }
                                         }
+                                        echo "<input type='hidden' name='uid' value='$uid'>"; // 保留 uid 的隱藏欄位
+                                        echo "<input type='submit' value='更新'>";
+                                        echo "</form>";
                                         echo "</div>";
                                     }
                                 } else {
@@ -170,14 +183,14 @@
                             } else {
                                 echo "未提供足夠的訊息進行查詢";
                             }
-                            
                         ?>
-                        
+                       
                     </div>
                 </div>
             </div>
         </div>
-        
+       
+
 
         <!-- Footer-->
         <footer class="py-5 bg-dark">
@@ -189,3 +202,7 @@
         <script src="js/scripts.js"></script>
     </body>
 </html>
+
+
+
+
