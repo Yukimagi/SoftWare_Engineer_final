@@ -66,7 +66,7 @@
 
                         <li class="nav-item"><a class="nav-link active" aria-current="page" href="AS_Home.php">廣告</a></li>
                         <li class="nav-item"><a class="nav-link active" aria-current="page" href="AS_publish_ad.php">刊登</a></li>
-                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="AS_AD_Management.php">所有廣告</a></li>
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="AS_AD_all_landlords_ad.php">所有廣告</a></li>
                         
                         <?php
                         if(!($identity === "訪客")){
