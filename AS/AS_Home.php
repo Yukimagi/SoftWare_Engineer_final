@@ -163,39 +163,63 @@
                     <div class="card mb-4">
                         <div class="card-header">找好房</div>
                         <div class="card-body">
-                            <div class="input-group">
-                                <input class="form-control" type="text" placeholder="Enter search term..." aria-label="Enter search term..." aria-describedby="button-search" />
-                                <button class="btn btn-primary" id="button-search" type="button">Go!</button>
+                        <form id="search-form" action="search.php" method="POST">
+                            <div class="input-group mb-3">
+                                <input class="form-control" id="search-input" name="search-term" type="text" placeholder="Enter search term..." aria-label="Enter search term..." aria-describedby="button-search" />
+                                <button class="btn btn-primary" id="button-search" type="submit">Go!</button>
                             </div>
+                        </form>
                         </div>
                     </div>
+                    
                     <!-- Categories widget-->
                     <div class="card mb-4">
                         <div class="card-header">Categories</div>
                         <div class="card-body">
                             <div class="row">
-                                <div class="col-sm-6">
-                                    <ul class="list-unstyled mb-0">
-                                        <li><a href="#!">Web Design</a></li>
-                                        <li><a href="#!">HTML</a></li>
-                                        <li><a href="#!">Freebies</a></li>
-                                    </ul>
+                            <form id="search-form" action="search_more.php" method="POST">
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="housing_type" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">租屋型態：</span>
+                                    </label>
+                                    <input type="radio" id="suite" name="housing_type" value="套房">
+                                    <label for="suite" style="margin-right: 10px;">套房</label>
+                                    <input type="radio" id="shared" name="housing_type" value="雅房">
+                                    <label for="shared" style="margin-right: 10px;">雅房</label>
                                 </div>
-                                <div class="col-sm-6">
-                                    <ul class="list-unstyled mb-0">
-                                        <li><a href="#!">JavaScript</a></li>
-                                        <li><a href="#!">CSS</a></li>
-                                        <li><a href="#!">Tutorials</a></li>
-                                    </ul>
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="rent" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">租金：</span>
+                                    </label>
+                                    <input type="radio" id="above5000" name="rent" value=">=5000">
+                                    <label for="above5000" style="margin-right: 10px;">5000以上</label>
+                                    <input type="radio" id="below5000" name="rent" value="<=5000">
+                                    <label for="below5000" style="margin-right: 10px;">5000以下</label>
                                 </div>
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="deposit" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">設備：</span>
+                                    </label>
+                                    <input type="radio" id="air_conditioner" name="air_conditioner" value="冷氣">
+                                    <label for="air_conditioner" style="margin-right: 10px;">冷氣</label>
+                                    <input type="radio" id="refrigerator" name="refrigerator" value="冰箱">
+                                    <label for="refrigerator" style="margin-right: 10px;">冰箱</label>
+                                    <input type="radio" id="washing_machine" name="washing_machine" value="洗衣機">
+                                    <label for="washing_machine" style="margin-right: 10px;">洗衣機</label>
+                                    <input type="radio" id="internet" name="internet" value="網路">
+                                    <label for="internet" style="margin-right: 10px;">網路</label>
+                                    <input type="radio" id="heater" name="heater" value="熱水器">
+                                    <label for="heater" style="margin-right: 10px;">熱水器</label>
+                                </div>
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <button class="btn btn-primary" id="button-search_more" type="submit">Go!</button>
+                                </div>
+                            </form>
+
                             </div>
                         </div>
                     </div>
-                    <!-- Side widget-->
-                    <div class="card mb-4">
-                        <div class="card-header">Side Widget</div>
-                        <div class="card-body">You can put anything you want inside of these side widgets. They are easy to use, and feature the Bootstrap 5 card component!</div>
-                    </div>
+                    
                 </div>
             </div>
         </div>
