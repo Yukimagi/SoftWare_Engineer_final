@@ -140,10 +140,13 @@
             echo "No r_place specified.";
         }
         echo '<button onclick="goBack()">返回</button>';
+        // $previous_page = isset($_SESSION['previous_page']);
+        
         echo '<form method="post">';
             echo "<input type='hidden' name='location' value='$r_place'>";
-            if ($identity === "S") echo '<input type="submit" name="collection" value="收藏">';
+            if ($identity === "S" && $previous_page !== "/software/SoftWare_Engineer_final/AS/AS_Home_ad_favorite.php") echo '<input type="submit" name="collection" value="收藏">';
         echo '</form>';
+
         if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (isset($_POST['collection'])) {
                 // 檢查是否存在地點信息
