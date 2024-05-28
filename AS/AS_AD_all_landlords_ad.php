@@ -125,7 +125,7 @@
                    
                     <!-- Side widget-->
                     <div class="card mb-4">
-                        <div class="card-header">personal profile</div>
+                        <div class="card-header">Advertisement</div>
                         <?php
                             if (!empty($identity) && !empty($uid)) {
                                 if ($identity === "L") {
