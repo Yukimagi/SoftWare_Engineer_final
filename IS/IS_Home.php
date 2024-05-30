@@ -71,7 +71,7 @@
                             echo'<li class="nav-item"><a class="nav-link active" aria-current="page" href="../IS/IS_record.php">查詢紀錄</a></li>';
                         }
                         if(!($identity === "訪客")){
-                            echo'<li class="nav-item"><a class="nav-link active" aria-current="page" href="../index.php?logged_in=false">使用者登出</a></li>';
+                            echo'<li class="nav-item"><a class="nav-link active" aria-current="page" href="../logoutprocess.php?logged_in=false">使用者登出</a></li>';
                         }
                         ?>
                         <div class="vertical-line"></div><!-- 畫垂直線-->
@@ -154,9 +154,10 @@
                 $max_id = $row["max_id"];
                 $new_id = "I" . str_pad(substr($max_id, 1) + 1, 5, "0", STR_PAD_LEFT);
             }
+            
 
-            $sql_insert = "INSERT INTO interview_record values ('$new_id', '$uid', '$landlord_name', '$landlord_phone', '$address', '$housing_type',
-            '$room_type', '$money', '$deposit', '$q0', '$q1', '$q2', '$q3', '$q4', '$q5', '$q6', '$q7', '$q8', '$q9', '$q10', '$q11', '$q12', '$q13')";
+            $sql_insert = "INSERT INTO interview_record values ('$new_id', '$uid', (SELECT tuid FROM basicinfo WHERE uid = '$uid'), '$landlord_name', '$landlord_phone', '$address', '$housing_type',
+            '$room_type', '$money', '$deposit', '$q0', '$q1', '$q2', '$q3', '$q4', '$q5', '$q6', '$q7', '$q8', '$q9', '$q10', '$q11', '$q12', '$q13', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '')";
             echo($sql_insert);
             $result = $conn->query($sql_insert);
             echo "<script>alert('訪談填寫完成！'); window.location.href='IS_Home.php';</script>";
