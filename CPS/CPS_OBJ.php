@@ -65,9 +65,17 @@
                         <li class="nav-item"><a class="nav-link" href="../index02.php">Home</a></li>
                         <!--<li class="nav-item"><a class="nav-link" href="#!">About</a></li>-->
                         <!--<li class="nav-item"><a class="nav-link" href="#!">sign in</a></li>-->
-                        
-                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="CPS_Communicate.php">交流平台</a></li>
-                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="CPS_OBJ.php">物件評價</a></li>
+                        <?php
+                        if (!($identity === "SYS"||$identity === "L"|| $identity === "訪客")) {
+                        echo '<li class="nav-item"><a class="nav-link active" aria-current="page" href="CPS_Home.php">個人</a></li>';
+                        }
+                        ?>
+                        <?php
+                        if (!($identity === "SYS"||$identity === "L"|| $identity === "訪客")) {
+                        echo '<li class="nav-item"><a class="nav-link active" aria-current="page" href="CPS_addobj.php">新增物件</a></li>';
+                        }
+                        ?>
+                        <!--<li class="nav-item"><a class="nav-link active" aria-current="page" href="CPS_OBJ.php">物件評價</a></li>-->
                         <?php
                         if(!($identity === "訪客")){
                             echo'<li class="nav-item"><a class="nav-link active" aria-current="page" href="../index01.php?logged_in=false">使用者登出</a></li>';
@@ -98,8 +106,6 @@
                     }
                 ?>
             </p>
-            
-            
                     </ul>
                 </div>
             </div>
@@ -108,8 +114,8 @@
         <header class="py-5 bg-light border-bottom mb-4">
             <div class="container">
                 <div class="text-center my-5">
-                    <h1 class="fw-bolder">租屋交流平台</h1>
-                    <p class="lead mb-0">歡迎使用!</p>
+                    <h1 class="fw-bolder">租屋物件瀏覽</h1>
+                    
                 </div>
             </div>
         </header>
@@ -120,117 +126,142 @@
                 <div class="col-lg-8">
                     <!-- Featured blog post-->
                     <div class="card mb-4">
-                        <a href="#!"><img class="card-img-top" src="https://dummyimage.com/850x350/dee2e6/6c757d.jpg" alt="..." /></a>
+                        <a href="#!"><img class="card-img-top" src="assets/review_warn.png" alt="..." /></a>
                         <div class="card-body">
-                            <div class="small text-muted">January 1, 2021</div>
-                            <h2 class="card-title">Featured Post Title</h2>
-                            <p class="card-text">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Reiciendis aliquid atque, nulla? Quos cum ex quis soluta, a laboriosam. Dicta expedita corporis animi vero voluptate voluptatibus possimus, veniam magni quis!</p>
-                            <a class="btn btn-primary" href="#!">Read more →</a>
+
                         </div>
                     </div>
-                    <!-- Nested row for non-featured blog posts-->
-                    <div class="row">
-                        <div class="col-lg-6">
-                            <!-- Blog post-->
-                            <div class="card mb-4">
-                                <a href="#!"><img class="card-img-top" src="https://dummyimage.com/700x350/dee2e6/6c757d.jpg" alt="..." /></a>
-                                <div class="card-body">
-                                    <div class="small text-muted">January 1, 2021</div>
-                                    <h2 class="card-title h4">Post Title</h2>
-                                    <p class="card-text">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Reiciendis aliquid atque, nulla.</p>
-                                    <a class="btn btn-primary" href="#!">Read more →</a>
-                                </div>
-                            </div>
-                            <!-- Blog post-->
-                            <div class="card mb-4">
-                                <a href="#!"><img class="card-img-top" src="https://dummyimage.com/700x350/dee2e6/6c757d.jpg" alt="..." /></a>
-                                <div class="card-body">
-                                    <div class="small text-muted">January 1, 2021</div>
-                                    <h2 class="card-title h4">Post Title</h2>
-                                    <p class="card-text">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Reiciendis aliquid atque, nulla.</p>
-                                    <a class="btn btn-primary" href="#!">Read more →</a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <!-- Blog post-->
-                            <div class="card mb-4">
-                                <a href="#!"><img class="card-img-top" src="https://dummyimage.com/700x350/dee2e6/6c757d.jpg" alt="..." /></a>
-                                <div class="card-body">
-                                    <div class="small text-muted">January 1, 2021</div>
-                                    <h2 class="card-title h4">Post Title</h2>
-                                    <p class="card-text">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Reiciendis aliquid atque, nulla.</p>
-                                    <a class="btn btn-primary" href="#!">Read more →</a>
-                                </div>
-                            </div>
-                            <!-- Blog post-->
-                            <div class="card mb-4">
-                                <a href="#!"><img class="card-img-top" src="https://dummyimage.com/700x350/dee2e6/6c757d.jpg" alt="..." /></a>
-                                <div class="card-body">
-                                    <div class="small text-muted">January 1, 2021</div>
-                                    <h2 class="card-title h4">Post Title</h2>
-                                    <p class="card-text">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Reiciendis aliquid atque, nulla? Quos cum ex quis soluta, a laboriosam.</p>
-                                    <a class="btn btn-primary" href="#!">Read more →</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Pagination-->
-                    <nav aria-label="Pagination">
-                        <hr class="my-0" />
-                        <ul class="pagination justify-content-center my-4">
-                            <li class="page-item disabled"><a class="page-link" href="#" tabindex="-1" aria-disabled="true">Newer</a></li>
-                            <li class="page-item active" aria-current="page"><a class="page-link" href="#!">1</a></li>
-                            <li class="page-item"><a class="page-link" href="#!">2</a></li>
-                            <li class="page-item"><a class="page-link" href="#!">3</a></li>
-                            <li class="page-item disabled"><a class="page-link" href="#!">...</a></li>
-                            <li class="page-item"><a class="page-link" href="#!">15</a></li>
-                            <li class="page-item"><a class="page-link" href="#!">Older</a></li>
-                        </ul>
-                    </nav>
+                    <!--new-->
+                    <?php
+                        $select_db=@mysql_select_db("rentsystem");//選擇資料庫
+                        if(!$select_db)
+                        {
+                        echo'<br>找不到資料庫!<br>';
+                        }
+                        else {
+                            // Fetch the names and average scores for each object
+                            $sql_query = "SELECT contact_object.objID, contact_object.name, ROUND(AVG(user_obj.score), 1) AS avg_score 
+                                          FROM contact_object 
+                                          LEFT JOIN user_obj ON contact_object.objID = user_obj.objID 
+                                          GROUP BY contact_object.objID, contact_object.name";
+                            $result = mysql_query($sql_query);
+                        
+                            // Check if query execution is successful
+                            if (!$result) {
+                                echo '<br>查詢失敗!<br>';
+                                echo "<script>alert('查詢失敗!');</script>";
+                            } else {
+                                // Fetch the names and average scores for each object
+                                $sortOption = isset($_GET['sortOption']) ? $_GET['sortOption'] : 'objID';
+
+                                $sql_query = "SELECT contact_object.objID, contact_object.name, ROUND(AVG(user_obj.score), 1) AS avg_score 
+                                            FROM contact_object 
+                                            LEFT JOIN user_obj ON contact_object.objID = user_obj.objID 
+                                            GROUP BY contact_object.objID, contact_object.name
+                                            ORDER BY ";
+
+                                // 根據排序選項選擇 SQL 排序方式
+                                switch ($sortOption) {
+                                    case 'maxScore':
+                                        $sql_query .= "avg_score DESC";
+                                        break;
+                                    case 'minScore':
+                                        $sql_query .= "avg_score ASC";
+                                        break;
+                                    default:
+                                        $sql_query .= "contact_object.objID ASC";
+                                        break;
+                                }
+
+                                $result = mysql_query($sql_query);
+
+                                
+                                // Fetch and display the results
+                                while ($row = mysql_fetch_assoc($result)) {
+                                    $objID = $row['objID'];
+                                    $name = $row['name'];
+                                    $avg_score = number_format($row['avg_score'], 1); // Format the average score to 2 decimal places
+                        
+                                    // Output the data
+                                    echo '<div class="card mb-4">';
+                                    echo '<div class="card-body">';
+                                    echo '<h2 class="card-title h4">物件名稱: ' . $name . '</h2>';
+                                    echo '<p class="card-text">物件 ID: ' . $objID . '</p>';
+                                    echo '<p class="card-text">平均星等: ' . $avg_score . '</p>';
+                                    echo '</div>';
+                                    echo '</div>';
+                                        
+                                    /*if (($identity === "SYS")) {
+                                        echo '<li><span>是否不符規範:</span>';
+                                        echo '<button class="btn btn-primary btn-sm custom-btn" style="margin-left: 10px;" onclick="DeleteArticle(\'' . $uid . '\', \'' . $articleID . '\')">刪除</button></li>';
+                                    }*/
+                                    echo'</ul>';
+                                    echo'<ul class="list-unstyled mb-0">';
+                                    echo'<li><a class="btn btn-primary btn-sm custom-btn" href="CPS_Object_Review.php?objID=' . $objID . '">Read more review →</a></li>';
+                                    echo'</ul>';
+                                    echo '</br>';
+                                    //echo '</div>';
+                                    //echo '</div>';
+                                }
+                            }
+                        }
+                        
+                    ?>
+
+                    
+                    <!-- 記得引入函數-->
+                    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+                    <script>
+                    // JavaScript 
+                    </script>
                 </div>
                 <!-- Side widgets-->
                 <div class="col-lg-4">
                     <!-- Search widget-->
                     <div class="card mb-4">
-                        <div class="card-header">找好房</div>
+                        <div class="card-header">找物件</div>
                         <div class="card-body">
-                            <div class="input-group">
-                                <input class="form-control" type="text" placeholder="Enter search term..." aria-label="Enter search term..." aria-describedby="button-search" />
-                                <button class="btn btn-primary" id="button-search" type="button">Go!</button>
-                            </div>
+                            <form id="search-form" method="post" action="CPS_OBJ_search.php">
+                                <div class="input-group">
+                                    <input class="form-control" id="search-term" name="searchTerm" type="text" placeholder="Enter search term..." aria-label="Enter search term..." aria-describedby="button-search" />
+                                    <button class="btn btn-primary" type="submit">Go!</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
-                    <!-- Categories widget-->
+
+                    <!-- Sorting widget-->
                     <div class="card mb-4">
-                        <div class="card-header">Categories</div>
+                        <div class="card-header">評價排序</div>
                         <div class="card-body">
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    <ul class="list-unstyled mb-0">
-                                        <li><a href="#!">Web Design</a></li>
-                                        <li><a href="#!">HTML</a></li>
-                                        <li><a href="#!">Freebies</a></li>
-                                    </ul>
-                                </div>
-                                <div class="col-sm-6">
-                                    <ul class="list-unstyled mb-0">
-                                        <li><a href="#!">JavaScript</a></li>
-                                        <li><a href="#!">CSS</a></li>
-                                        <li><a href="#!">Tutorials</a></li>
-                                    </ul>
-                                </div>
-                            </div>
+                            <form id="sort-form" method="get" action="CPS_OBJ.php">
+                                <select class="form-select" id="sort-by" name="sortOption">
+                                    <option value="objID">按物件代號</option>
+                                    <option value="maxScore">最高分</option>
+                                    <option value="minScore">最低分</option>
+                                </select>
+                                <button class="btn btn-primary mt-2" type="submit">排序</button>
+                            </form>
                         </div>
-                    </div>
-                    <!-- Side widget-->
-                    <div class="card mb-4">
-                        <div class="card-header">Side Widget</div>
-                        <div class="card-body">You can put anything you want inside of these side widgets. They are easy to use, and feature the Bootstrap 5 card component!</div>
                     </div>
                 </div>
+
             </div>
         </div>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+            <script>
+                $(document).ready(function() {
+                    $('#search-form').submit(function(event) {
+                        event.preventDefault(); /
+                        var searchTerm = $('#search-term').val();
+                        // POST
+                        $.post('CPS_OBJ_search.php', { searchTerm: searchTerm }, function(response) {
+                            
+                            console.log(response);
+                        });
+                    });
+                });
+            </script>
         <!-- Footer-->
         <footer class="py-5 bg-dark">
             <div class="container"><p class="m-0 text-center text-white">Copyright &copy; Rent Management System 2024</p></div>
