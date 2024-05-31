@@ -66,9 +66,13 @@
                         <li class="nav-item"><a class="nav-link" href="../lobby.php">Home</a></li>
 
                         <?php
-                        if(($identity === "S" || $identity === "T")){
+                        if(($identity === "S")){
                             echo'<li class="nav-item"><a class="nav-link active" aria-current="page" href="../IS/IS_personal_information.php">個人資料</a></li>';
-                            echo'<li class="nav-item"><a class="nav-link active" aria-current="page" href="../IS/IS_record.php">查詢紀錄</a></li>';
+                            echo'<li class="nav-item"><a class="nav-link active" aria-current="page" href="../IS/IS_student_search_record.php">查詢紀錄</a></li>';
+                        }
+                        else if($identity === "T"){
+                            echo'<li class="nav-item"><a class="nav-link active" aria-current="page" href="../IS/IS_personal_information.php">個人資料</a></li>';
+                            echo'<li class="nav-item"><a class="nav-link active" aria-current="page" href="../IS/IS_teacher_search_record.php">查詢紀錄</a></li>';
                         }
                         if(!($identity === "訪客")){
                             echo'<li class="nav-item"><a class="nav-link active" aria-current="page" href="../logoutprocess.php?logged_in=false">使用者登出</a></li>';
@@ -120,7 +124,8 @@
 
 
         // Fetch all student s_uids for the dropdown
-        $sql_students = "SELECT s_uid, school_year, semester FROM interview_record where t_uid='$uid' AND tq6 = ''";
+        // SELECT SID FROM basicinfo JOIN interview_record where basicinfo.uid='U00003' and interview_record.t_uid='U00001'
+        $sql_students = "SELECT basicinfo.sid FROM interview_record join basicinfo where basicinfo.uid=interview_record.s_uid AND t_uid='$uid' AND tq6 = ''";
         // echo($sql_students);
         $result_students = $conn->query($sql_students);
         $students = $result_students->fetchAll(PDO::FETCH_ASSOC);
@@ -132,15 +137,15 @@
             $form_identifier = $_POST["form_identifier"];
             if ($form_identifier == "form1") {
                 $selected_student = $_POST['s_uid'];
-
-                $sql_records = "SELECT * FROM interview_record WHERE s_uid = :s_uid";
+                $sql_records = "SELECT interview_record.* FROM interview_record join basicinfo WHERE interview_record.s_uid=basicinfo.uid and basicinfo.sid = :sid";
+                
                 $stmt_records = $conn->prepare($sql_records);
-                $stmt_records->bindParam(':s_uid', $selected_student);
+                $stmt_records->bindParam(':sid', $selected_student);
                 $stmt_records->execute();
                 $records = $stmt_records->fetch(PDO::FETCH_ASSOC);
                 
                 $s_uid = $records['s_uid'];
-                $year = $records['year'];
+                $school_year = $records['school_year'];
                 $semester = $records['semester'];
                 $landlord_name = $records['landlord_name'];
                 $landlord_phone = $records['landlord_phone'];
@@ -214,27 +219,11 @@
             <form method="post" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>">
                 <input type="hidden" name="form_identifier" value="form1">
 
-                <label for="school_year"><span style="color: black; font-weight: bold; font-size: 20px;">選擇學年：</span></label>
-                <select id="school_year" name="school_year" required>
-                    <option value="" disabled selected>選擇學年</option>
-                    <?php foreach ($students as $row) { ?>
-                        <option value="<?php echo $row['school_year']; ?>"><?php echo $row['school_year']; ?></option>
-                    <?php } ?>
-                </select>
-
-                <label for="semester"><span style="color: black; font-weight: bold; font-size: 20px;">選擇學期：</span></label>
-                <select id="semester" name="semester" required>
-                    <option value="" disabled selected>選擇學期</option>
-                    <?php foreach ($students as $row) { ?>
-                        <option value="<?php echo $row['semester']; ?>"><?php echo $row['semester']; ?></option>
-                    <?php } ?>
-                </select>
-
                 <label for="s_uid"><span style="color: black; font-weight: bold; font-size: 20px;">選擇學生：</span></label>
                 <select id="s_uid" name="s_uid" required>
                     <option value="" disabled selected>選擇學生</option>
                     <?php foreach ($students as $row) { ?>
-                        <option value="<?php echo $row['s_uid']; ?>"><?php echo $row['s_uid']; ?></option>
+                        <option value="<?php echo $row['sid']; ?>"><?php echo $row['sid']; ?></option>
                     <?php } ?>
                 </select>
 
@@ -245,7 +234,10 @@
             <?php if (isset($records)) { ?>
                 <form id="myForm" method="post" enctype="multipart/form-data" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>">
                     <input type="hidden" name="form_identifier" value="form2">
-                    <label for="s_uid"><span style="color: black; font-weight: bold; font-size: 20px;"><?php echo($s_uid);?></span></label>
+                    <p></p>
+                    <label for="s_uid"><span style="color: black; font-weight: bold; font-size: 20px;">學年：<?php echo($school_year);?></span></label>
+                    <label for="s_uid"><span style="color: black; font-weight: bold; font-size: 20px;">學期：<?php echo($semester);?></span></label>
+                    <label for="s_uid"><span style="color: black; font-weight: bold; font-size: 20px;">學生：<?php echo($selected_student);?></span></label>
                     <p></p>
                     <p></p>
 
