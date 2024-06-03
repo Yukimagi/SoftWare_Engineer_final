@@ -116,6 +116,7 @@
         <header class="py-5 bg-light border-bottom mb-4">
             <div class="container">
                 <div class="text-center my-5">
+
                     <h1 class="fw-bolder">物件評價</h1>
                     
                 </div>
@@ -200,8 +201,7 @@
                     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
                     <script>
                     // JavaScript 
-                    
-
+                      
                     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
                     <script>
                     $(document).ready(function() {
