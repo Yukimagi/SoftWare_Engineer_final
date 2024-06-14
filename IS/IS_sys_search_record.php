@@ -128,28 +128,28 @@
         $stmt_school_year = $conn->query($sql_school_year);
         $school_years = $stmt_school_year->fetchAll(PDO::FETCH_ASSOC);
 
-        // Prepare the SQL query for fetching distinct semesters
+        // 搜尋對應semester
         $sql_semester = "SELECT DISTINCT semester FROM interview_record JOIN basicinfo ON basicinfo.uid = interview_record.s_uid WHERE interview_record.school_year = :school_year";
         $stmt_semester = $conn->prepare($sql_semester);
 
-        // Initialize an array to hold semesters for each school year
+        
         $all_semesters = [];
 
         foreach ($school_years as $year) {
-            // Bind the school year parameter and execute the query
+            // Bind school year
             $stmt_semester->bindParam(':school_year', $year['school_year']);
             $stmt_semester->execute();
 
-            // Fetch semesters for the current school year
+            // 依照對應school year fecth semester
             $semesters = $stmt_semester->fetchAll(PDO::FETCH_ASSOC);
 
-            // Add the result to the all_semesters array
             $all_semesters[$year['school_year']] = $semesters;
         }
-
-        // Initialize variables for selected values
+        
         $selected_school_year = isset($_POST['school_year']) ? $_POST['school_year'] : '';
         $selected_semester = isset($_POST['semester']) ? $_POST['semester'] : '';
+        // echo($selected_school_year);
+        // echo($selected_semester);
 
         // 選擇系名
         $majors = [];
@@ -163,14 +163,15 @@
             $stmt_major->bindParam(':semester', $selected_semester);
             $stmt_major->execute();
             $majors = $stmt_major->fetchAll(PDO::FETCH_ASSOC);
+            
         }
         $selected_major = isset($_POST['major']) ? $_POST['major'] : '';
-        // echo($_POST['major']);
+        
 
-        // Initialize an empty array for students
+        
         $sids = [];
 
-        // If both school year and semester are selected, fetch students
+        // 依照對應school year、semester、major搜尋對應學生
         if ($selected_school_year && $selected_semester && $selected_major) {
             $sql_sid = "SELECT DISTINCT basicinfo.sid FROM interview_record 
                         JOIN basicinfo ON basicinfo.uid = interview_record.s_uid 
@@ -190,9 +191,9 @@
         if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $form_identifier = $_POST["form_identifier"];
             if ($form_identifier == "form1") {
+                $submit_source = isset($_POST['submit_source']) ? $_POST['submit_source'] : '';
                 $selected_sid = isset($_POST['s_uid']) ? $_POST['s_uid'] : '';
-                if ($selected_sid) {
-                    
+                if ($submit_source === 'button') {
                     $sql_records = "SELECT interview_record.* , basicinfo.major
                         FROM interview_record join basicinfo 
                         WHERE interview_record.s_uid=basicinfo.uid and basicinfo.sid = :s_uid
@@ -249,441 +250,472 @@
                     $tq8_3 = $records["tq8_3"];
                     $tq8_4 = $records["tq8_4"];
                     $tq8_detail = $records["tq8_detail"];
+                    $date_time = $records['date_time'];
                 }
+                else {}
             }
         }        
         ?>
         
         <div class="container">
-            <div class="center">
-                
-            <form method="post" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" id="myForm">
-                <input type="hidden" name="form_identifier" value="form1">
-
-                <label for="school_year"><span style="color: black; font-weight: bold; font-size: 20px;">選擇學年：</span></label>
-                <select id="school_year" name="school_year" required onchange="this.form.submit()">
-                    <option value="" disabled <?php echo empty($selected_school_year) ? 'selected' : ''; ?>>選擇學年</option>
-                    <?php foreach ($school_years as $row1) { ?>
-                        <option value="<?php echo $row1['school_year']; ?>" <?php echo ($row1['school_year'] == $selected_school_year) ? 'selected' : ''; ?>>
-                            <?php echo $row1['school_year']; ?>
-                        </option>
-                    <?php } ?>
-                </select>
-
-                <label for="semester"><span style="color: black; font-weight: bold; font-size: 20px;">選擇學期：</span></label>
-                <select id="semester" name="semester" required onchange="this.form.submit()">
-                    <option value="" disabled <?php echo empty($selected_semester) ? 'selected' : ''; ?>>選擇學期</option>
-                    <?php
-                    if (!empty($selected_school_year)) {
-                        foreach ($all_semesters[$selected_school_year] as $semester) { ?>
-                            <option value="<?php echo $semester['semester']; ?>" <?php echo ($semester['semester'] == $selected_semester) ? 'selected' : ''; ?>>
-                                <?php echo $semester['semester']; ?>
-                            </option>
-                        <?php }
-                    }
-                    ?>
-                </select>
-
-                <label for="major"><span style="color: black; font-weight: bold; font-size: 20px;">選擇系名：</span></label>
-                <select id="major" name="major" required onchange="this.form.submit()">
-                    <option value="" disabled <?php echo empty($selected_major) ? 'selected' : ''; ?>>選擇學期</option>
-                    <?php foreach ($majors as $major) { ?>
-                        <option value="<?php echo $major['major']; ?>"><?php echo $major['major']; ?></option>
-                    <?php } ?>
-                </select>
-
-                <label for="s_uid"><span style="color: black; font-weight: bold; font-size: 20px;">選擇學生：</span></label>
-                <select id="s_uid" name="s_uid" required>
-                    <option value="" disabled selected>選擇學生</option>
-                    <?php foreach ($sids as $row3) { ?>
-                        <option value="<?php echo $row3['sid']; ?>"><?php echo $row3['sid']; ?></option>
-                    <?php } ?>
-                </select>
-
-                <button type="submit" class="send-button">送出</button>
-            </form>
-            
-
-            <?php if (isset($records)) { ?>
-                <form id="myForm" method="post" enctype="multipart/form-data" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>">
-                    <input type="hidden" name="form_identifier" value="form2">
-                    <p></p>
-                    <label for="s_uid"><span style="color: black; font-weight: bold; font-size: 20px;">學年：<?php echo($selected_school_year);?></span></label>
-                    <label for="s_uid"><span style="color: black; font-weight: bold; font-size: 20px;">學期：<?php echo($selected_semester);?></span></label>
-                    <label for="s_uid"><span style="color: black; font-weight: bold; font-size: 20px;">系名：<?php echo($selected_major);?></span></label>
-                    <label for="s_uid"><span style="color: black; font-weight: bold; font-size: 20px;">學生：<?php echo($selected_sid);?></span></label>
-                    <p></p>
-                    <p></p>
-
-                    <label for="title"><span style="color: black; font-weight: bold; font-size: 30px;">校外賃居資料</span></label><br>
-                    <p></p>
-
-                    <div class="form-row">
-                        <label for="landlord_name"><span style="color: black; font-weight: bold;">房東姓名：</span></label>
-                        <input type="text" id="landlord_name" name="landlord_name" value="<?php echo $landlord_name; ?>" class="underline-input" readonly>
+            <div class="row">
+                <div class="text-center my-5">
+                    <form method="post" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" id="myForm">
+                        <input type="hidden" name="form_identifier" value="form1">
                         
-                        <label for="landlord_phone"><span style="color: black; font-weight: bold;">房東電話：</span></label>
-                        <input type="text" id="landlord_phone" name="landlord_phone" value="<?php echo $landlord_phone; ?>" class="underline-input" readonly>
+                        <label for="school_year"><span style="color: black; font-weight: bold;">選擇學年：</span></label>
+                        <select id="school_year" name="school_year" required onchange="this.form.submit()">
+                            <option value="" disabled <?php echo empty($selected_school_year) ? 'selected' : ''; ?>>選擇學年</option>
+                            <?php foreach ($school_years as $row1) { ?>
+                                <option value="<?php echo $row1['school_year']; ?>" <?php echo ($row1['school_year'] == $selected_school_year) ? 'selected' : ''; ?>>
+                                    <?php echo $row1['school_year']; ?>
+                                </option>
+                            <?php } ?>
+                        </select>
 
-                        <label for="address"><span style="color: black; font-weight: bold;">租賃地址：</span></label>
-                        <input type="text" id="address" name="address" value="<?php echo $address; ?>" class="underline-input" style="width: 400px;" readonly><br><br>
-                    </div>
+                        <label for="semester"><span style="color: black; font-weight: bold;">選擇學期：</span></label>
+                        <select id="semester" name="semester" required onchange="this.form.submit()">
+                            <option value="" disabled <?php echo empty($selected_semester) ? 'selected' : ''; ?>>選擇學期</option>
+                            <?php
+                            if (!empty($selected_school_year)) {
+                                foreach ($all_semesters[$selected_school_year] as $semester) { ?>
+                                    <option value="<?php echo $semester['semester']; ?>" <?php echo ($semester['semester'] == $selected_semester) ? 'selected' : ''; ?>>
+                                        <?php echo $semester['semester']; ?>
+                                    </option>
+                                <?php }
+                            }
+                            ?>
+                        </select>
 
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="housing_type" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">租屋型態：</span>
-                        </label>
+                        <label for="major"><span style="color: black; font-weight: bold;">選擇系名：</span></label>
+                        <select id="major" name="major" required onchange="this.form.submit()">
+                            <option value="" disabled <?php echo empty($selected_major) ? 'selected' : ''; ?>>選擇系名</option>
+                            <?php foreach ($majors as $major) { ?>
+                                <option value="<?php echo $major['major']; ?>" <?php echo ($major['major'] == $selected_major) ? 'selected' : ''; ?>>
+                                        <?php echo $major['major']; ?>
+                                </option>
+                                    
+                            <?php } ?>
+                        </select>
 
-                        <input type="radio" id="detached" name="housing_type" value="獨棟透天" <?php if($housing_type == "獨棟透天") echo "checked"; ?> disabled>
-                        <label for="detached" style="margin-right: 10px; <?php if($housing_type == "獨棟透天") echo "color: blue;"; ?>">獨棟透天</label>
+                        <label for="s_uid"><span style="color: black; font-weight: bold;">選擇學生：</span></label>
+                        <select id="s_uid" name="s_uid" required>
+                            <option value="" disabled selected>選擇學生</option>
+                            <?php foreach ($sids as $row3) { ?>
+                                <option value="<?php echo $row3['sid']; ?>"><?php echo $row3['sid']; ?></option>
+                            <?php } ?>
+                        </select>
 
-                        <input type="radio" id="apartment" name="housing_type" value="公寓(五樓以下)" <?php if($housing_type == "公寓(五樓以下)") echo "checked"; ?> disabled>
-                        <label for="apartment" style="margin-right: 10px; <?php if($housing_type == "公寓(五樓以下)") echo "color: blue;"; ?>">公寓(五樓以下)</label>
+                        <input type="hidden" id="submit_source" name="submit_source" value="">
 
-                        <input type="radio" id="highrise" name="housing_type" value="大樓(六樓以上)" <?php if($housing_type == "大樓(六樓以上)") echo "checked"; ?> disabled>
-                        <label for="highrise" style="margin-right: 10px; <?php if($housing_type == "大樓(六樓以上)") echo "color: blue;"; ?>">大樓(六樓以上)</label>
+                        <button class="btn btn-primary" id="button-search" type="submit" onclick="setSubmitSource('button')">送出</button>
+                        <a class="btn btn-primary" href="IS_sys_search_record.php">清除</a>
+                    </form>
+                    <script>
+                        function setSubmitSource(source) {
+                            document.getElementById('submit_source').value = source;
+                        }
+                    </script>
+                </div>
+                        <?php if (isset($records)) { ?>
+                            <form id="myForm" method="post" enctype="multipart/form-data" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>">
+                                <input type="hidden" name="form_identifier" value="form2">
+                                <div class="text-center my-5">
+                                <label for="s_uid"><span style="color: black; font-weight: bold; font-size: 20px;">學年：<?php echo($selected_school_year);?></span></label>
+                                <label for="s_uid"><span style="color: black; font-weight: bold; font-size: 20px;">學期：<?php echo($selected_semester);?></span></label>
+                                <label for="s_uid"><span style="color: black; font-weight: bold; font-size: 20px;">系名：<?php echo($selected_major);?></span></label>
+                                <label for="s_uid"><span style="color: black; font-weight: bold; font-size: 20px;">學生：<?php echo($selected_sid);?></span></label>
+                                </div>
+                                <div class="card mb-4">
+                                    <div class="text-center my-5">
+                                        <label for="s_uid"><span style="color: black; font-weight: bold; font-size: 20px;">學生填寫</span></label>
+                                    </div>
+                                </div>
+                                <div class="card mb-4">
+                                <label for="title"><span style="color: black; font-weight: bold; font-size: 30px;">校外賃居資料</span></label><br>
 
-                        <input type="radio" id="dorm" name="housing_type" value="大型學舍(為學生建設的宿舍)" <?php if($housing_type == "大型學舍(為學生建設的宿舍)") echo "checked"; ?> disabled>
-                        <label for="dorm" style="margin-right: 10px; <?php if($housing_type == "大型學舍(為學生建設的宿舍)") echo "color: blue;"; ?>">大型學舍(為學生建設的宿舍)</label><br><br>
-                    </div>
+                                <div class="form-row">
+                                    <label for="landlord_name"><span style="color: black; font-weight: bold;">房東姓名：</span></label>
+                                    <input type="text" id="landlord_name" name="landlord_name" value="<?php echo $landlord_name; ?>" class="underline-input" readonly>
+                                    
+                                    <label for="landlord_phone"><span style="color: black; font-weight: bold;">房東電話：</span></label>
+                                    <input type="text" id="landlord_phone" name="landlord_phone" value="<?php echo $landlord_phone; ?>" class="underline-input" readonly>
 
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="room_type" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">房間類型：</span>
-                        </label>
+                                    <label for="address"><span style="color: black; font-weight: bold;">租賃地址：</span></label>
+                                    <input type="text" id="address" name="address" value="<?php echo $address; ?>" class="underline-input" style="width: 400px;" readonly><br><br>
+                                </div>
+                                
 
-                        <input type="radio" id="suite" name="room_type" value="套房" <?php if($housing_type == "套房") echo "checked"; ?> disabled>
-                        <label for="suite" style="margin-right: 10px; <?php if($room_type == "套房") echo "color: blue;"; ?>">套房</label>
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="housing_type" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">租屋型態：</span>
+                                    </label>
 
-                        <input type="radio" id="elegant_house" name="room_type" value="雅房" <?php if($housing_type == "雅房") echo "checked"; ?> disabled>
-                        <label for="elegant_house" style="margin-right: 10px; <?php if($room_type == "雅房") echo "color: blue;"; ?>">雅房</label><br><br>
-                    </div>
+                                    <input type="radio" id="detached" name="housing_type" value="獨棟透天" <?php if($housing_type == "獨棟透天") echo "checked"; ?> disabled>
+                                    <label for="detached" style="margin-right: 10px; <?php if($housing_type == "獨棟透天") echo "color: blue;"; ?>">獨棟透天</label>
 
-                    <div class="form-row">
-                        <label for="rent"><span style="color: black; font-weight: bold;">每月租金：</span></label>
-                        <input type="text" id="rent" name="rent" value="<?php echo $money; ?>" class="underline-input" readonly>
+                                    <input type="radio" id="apartment" name="housing_type" value="公寓(五樓以下)" <?php if($housing_type == "公寓(五樓以下)") echo "checked"; ?> disabled>
+                                    <label for="apartment" style="margin-right: 10px; <?php if($housing_type == "公寓(五樓以下)") echo "color: blue;"; ?>">公寓(五樓以下)</label>
+
+                                    <input type="radio" id="highrise" name="housing_type" value="大樓(六樓以上)" <?php if($housing_type == "大樓(六樓以上)") echo "checked"; ?> disabled>
+                                    <label for="highrise" style="margin-right: 10px; <?php if($housing_type == "大樓(六樓以上)") echo "color: blue;"; ?>">大樓(六樓以上)</label>
+
+                                    <input type="radio" id="dorm" name="housing_type" value="大型學舍(為學生建設的宿舍)" <?php if($housing_type == "大型學舍(為學生建設的宿舍)") echo "checked"; ?> disabled>
+                                    <label for="dorm" style="margin-right: 10px; <?php if($housing_type == "大型學舍(為學生建設的宿舍)") echo "color: blue;"; ?>">大型學舍(為學生建設的宿舍)</label><br><br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="room_type" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">房間類型：</span>
+                                    </label>
+
+                                    <input type="radio" id="suite" name="room_type" value="套房" <?php if($housing_type == "套房") echo "checked"; ?> disabled>
+                                    <label for="suite" style="margin-right: 10px; <?php if($room_type == "套房") echo "color: blue;"; ?>">套房</label>
+
+                                    <input type="radio" id="elegant_house" name="room_type" value="雅房" <?php if($housing_type == "雅房") echo "checked"; ?> disabled>
+                                    <label for="elegant_house" style="margin-right: 10px; <?php if($room_type == "雅房") echo "color: blue;"; ?>">雅房</label><br><br>
+                                </div>
+
+                                <div class="form-row">
+                                    <label for="rent"><span style="color: black; font-weight: bold;">每月租金：</span></label>
+                                    <input type="text" id="rent" name="rent" value="<?php echo $money; ?>" class="underline-input" readonly>
+                                    
+                                    <label for="deposit"><span style="color: black; font-weight: bold;">押金：</span></label>
+                                    <input type="text" id="deposit" name="deposit" value="<?php echo $deposit; ?>" class="underline-input" readonly>
+
+                                    <label for="Q0" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">是否推薦其他同學租賃？</span>
+                                    </label>
+
+                                    <input type="radio" id="yes0" name="Q0" value="是" <?php if($q0 == "是") echo "checked"; ?> disabled>
+                                    <label for="yes0" style="margin-right: 10px; <?php if($q0 == "是") echo "color: blue"; ?>">是</label>
+
+                                    <input type="radio" id="no0" name="Q0" value="否" <?php if($q1 == "否") echo "checked"; ?> disabled>
+                                    <label for="no0" style="margin-right: 10px; <?php if($q0 == "否") echo "color: blue"; ?>">否</label><br><br>
+                                </div>
+
+                                </div>
+                                <div class="card mb-4">
+                                <label for="title"><span style="color: black; font-weight: bold; font-size: 30px;">賃居安全自主管理檢視資料</span></label><br>
+                                <p></p>
+
+                                <div class="form-row">
+                                    <label for="Q1" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">租賃處所消防設備是否符合標準：</span>
+                                    </label>
+
+                                    <input type="radio" id="yes1" name="Q1" value="是" <?php if($q1 == "是") echo "checked"; ?> disabled>
+                                    <label for="yes1" style="margin-right: 10px; <?php if($q1 == "是") echo "color: blue"; ?>">是</label>
+
+                                    <input type="radio" id="no1" name="Q1" value="否" <?php if($q1 == "否") echo "checked"; ?> disabled>
+                                    <label for="no1" style="margin-right: 10px; <?php if($q1 == "否") echo "color: blue"; ?>">否</label><br><br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="title" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">有火災警報器：</span>
+                                    </label>
+
+                                    <input type="radio" id="yes2" name="Q2" value="是" <?php if($q2 == "是") echo "checked"; ?> disabled>
+                                    <label for="yes2" style="margin-right: 10px; <?php if($q2 == "是") echo "color: blue"; ?>">是</label>
+
+                                    <input type="radio" id="no2" name="Q2" value="否" <?php if($q2 == "否") echo "checked"; ?> disabled>
+                                    <label for="no2" style="margin-right: 10px; <?php if($q2 == "否") echo "color: blue"; ?>">否</label><br><br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="title" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">有消防栓、滅火器：</span>
+                                    </label>
+
+                                    <input type="radio" id="yes3" name="Q3" value="是" <?php if($q3 == "是") echo "checked"; ?> disabled>
+                                    <label for="yes3" style="margin-right: 10px; <?php if($q3 == "是") echo "color: blue"; ?>">是</label>
+
+                                    <input type="radio" id="no3" name="Q3" value="否" <?php if($q3 == "否") echo "checked"; ?> disabled>
+                                    <label for="no3" style="margin-right: 10px; <?php if($q3 == "否") echo "color: blue"; ?>">否</label><br><br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="title" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">有防火避難方向標示、逃生設備：</span>
+                                    </label>
+
+                                    <input type="radio" id="yes4" name="Q4" value="是" <?php if($q4 == "是") echo "checked"; ?> disabled>
+                                    <label for="yes4" style="margin-right: 10px; <?php if($q4 == "是") echo "color: blue"; ?>">是</label>
+
+                                    <input type="radio" id="no4" name="Q4" value="否" <?php if($q4 == "否") echo "checked"; ?> disabled>
+                                    <label for="no4" style="margin-right: 10px; <?php if($q4 == "否") echo "color: blue"; ?>">否</label><br><br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="title" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">房東或租賃處所是否有投保火災保險：</span>
+                                    </label>
+
+                                    <input type="radio" id="yes5" name="Q5" value="是" <?php if($q5 == "是") echo "checked"; ?> disabled>
+                                    <label for="yes5" style="margin-right: 10px; <?php if($q5 == "是") echo "color: blue"; ?>">是</label>
+
+                                    <input type="radio" id="no5" name="Q5" value="否" <?php if($q5 == "否") echo "checked"; ?> disabled>
+                                    <label for="no5" style="margin-right: 10px; <?php if($q5 == "否") echo "color: blue"; ?>">否</label><br><br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="title" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">電線走火是否為套管走火或有整齊固定：</span>
+                                    </label>
+
+                                    <input type="radio" id="yes6" name="Q6" value="是" <?php if($q6 == "是") echo "checked"; ?> disabled>
+                                    <label for="yes6" style="margin-right: 10px; <?php if($q6 == "是") echo "color: blue"; ?>">是</label>
+
+                                    <input type="radio" id="no6" name="Q6" value="否" <?php if($q6 == "否") echo "checked"; ?> disabled>
+                                    <label for="no6" style="margin-right: 10px; <?php if($q6 == "否") echo "color: blue"; ?>">否</label><br><br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="title" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">大樓出入口或主要出口是否有鐵捲門或鐵柵門：</span>
+                                    </label>
+
+                                    <input type="radio" id="yes7" name="Q7" value="是" <?php if($q7 == "是") echo "checked"; ?> disabled>
+                                    <label for="yes7" style="margin-right: 10px; <?php if($q7 == "是") echo "color: blue"; ?>">是</label>
+
+                                    <input type="radio" id="no7" name="Q7" value="否" <?php if($q7 == "否") echo "checked"; ?> disabled>
+                                    <label for="no7" style="margin-right: 10px; <?php if($q7 == "否") echo "color: blue"; ?>">否</label><br><br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="title" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">租賃處所是否有公安檢查合格或其他相關證明：</span>
+                                    </label>
+
+                                    <input type="radio" id="yes8" name="Q8" value="是" <?php if($q8 == "是") echo "checked"; ?> disabled>
+                                    <label for="yes8" style="margin-right: 10px; <?php if($q8 == "是") echo "color: blue"; ?>">是</label>
+
+                                    <input type="radio" id="no8" name="Q8" value="否" <?php if($q8 == "否") echo "checked"; ?> disabled>
+                                    <label for="no8" style="margin-right: 10px; <?php if($q8 == "否") echo "color: blue"; ?>">否</label><br><br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="title" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">是否有對外窗戶或通風口：</span>
+                                    </label>
+
+                                    <input type="radio" id="yes9" name="Q9" value="是" <?php if($q9 == "是") echo "checked"; ?> disabled>
+                                    <label for="yes9" style="margin-right: 10px; <?php if($q9 == "是") echo "color: blue"; ?>">是</label>
+
+                                    <input type="radio" id="no9" name="Q9" value="否" <?php if($q9 == "否") echo "checked"; ?> disabled>
+                                    <label for="no9" style="margin-right: 10px; <?php if($q9 == "否") echo "color: blue"; ?>">否</label><br><br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="title" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">房間內是否有廚房、瓦斯爐具：</span>
+                                    </label>
+
+                                    <input type="radio" id="yes10" name="Q10" value="是" <?php if($q10 == "是") echo "checked"; ?> disabled>
+                                    <label for="yes10" style="margin-right: 10px; <?php if($q10 == "是") echo "color: blue"; ?>">是</label>
+
+                                    <input type="radio" id="no10" name="Q10" value="否" <?php if($q10 == "否") echo "checked"; ?> disabled>
+                                    <label for="no10" style="margin-right: 10px; <?php if($q10 == "否") echo "color: blue"; ?>">否</label><br><br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="title" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">房間是否設置簡易型瓦斯警報器：</span>
+                                    </label>
+
+                                    <input type="radio" id="yes11" name="Q11" value="是" <?php if($q11 == "是") echo "checked"; ?> disabled>
+                                    <label for="yes11" style="margin-right: 10px; <?php if($q11 == "是") echo "color: blue"; ?>">是</label>
+
+                                    <input type="radio" id="no11" name="Q11" value="否" <?php if($q11 == "否") echo "checked"; ?> disabled>
+                                    <label for="no11" style="margin-right: 10px; <?php if($q11 == "否") echo "color: blue"; ?>">否</label><br><br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="title" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">房間內是否有配置飲水機：</span>
+                                    </label>
+
+                                    <input type="radio" id="yes12" name="Q12" value="是" <?php if($q12 == "是") echo "checked"; ?> disabled>
+                                    <label for="yes12" style="margin-right: 10px; <?php if($q12 == "是") echo "color: blue"; ?>">是</label>
+
+                                    <input type="radio" id="no12" name="Q12" value="否" <?php if($q12 == "否") echo "checked"; ?> disabled>
+                                    <label for="no12" style="margin-right: 10px; <?php if($q12 == "否") echo "color: blue"; ?>">否</label><br><br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="title" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">租賃處所附近生活機能良好：</span>
+                                    </label>
+
+                                    <input type="radio" id="yes13" name="Q13" value="是" <?php if($q13 == "是") echo "checked"; ?> disabled>
+                                    <label for="yes13" style="margin-right: 10px; <?php if($q13 == "是") echo "color: blue"; ?>">是</label>
+
+                                    <input type="radio" id="no13" name="Q13" value="否" <?php if($q13 == "否") echo "checked"; ?> disabled>
+                                    <label for="no13" style="margin-right: 10px; <?php if($q13 == "否") echo "color: blue"; ?>">否</label><br><br>
+                                </div>
+                                </div>
+                                <div class="card mb-4">
+                                    <div class="text-center my-5">
+                                        <label for="s_uid"><span style="color: black; font-weight: bold; font-size: 20px;">導師填寫</span></label>
+                                    </div>
+                                    <div class="text-center my-5">
+
+                                        <label for="date_time"><span style="color: black; font-weight: bold;">訪談日期(年/月/日)：</span></label>
+                                        <input type="date" id="date_time" name="date_time" value="<?php echo $date_time; ?>" class="underline-input">
+
+                                    </div>
+                                </div>
+                                <div class="card mb-4">
+                                <label for="title"><span style="color: black; font-weight: bold; font-size: 30px;">環境及作息評估</span></label><br>
+                                <p></p>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="housing_type" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">押金要求：</span>
+                                    </label>
+
+                                    <input type="radio" id="makesense" name="tq0" value="合理" <?php if($tq0 == "合理") echo "checked"; ?> disabled>
+                                    <label for="makesense" style="margin-right: 10px; <?php if($tq0 == "合理") echo "color: blue"; ?>">合理</label>
+
+                                    <input type="radio" id="nonsense" name="tq0" value="不合理(兩個月以上租金)" <?php if($tq0 == "不合理(兩個月以上租金)") echo "checked"; ?> disabled>
+                                    <label for="nonsense" style="margin-right: 10px; <?php if($tq0 == "不合理(兩個月以上租金)") echo "color: blue"; ?>">不合理(兩個月以上租金)</label><br></br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="housing_type" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">水電費要求：</span>
+                                    </label>
+
+                                    <input type="radio" id="makesense1" name="tq1" value="合理" <?php if($tq1 == "合理") echo "checked"; ?> disabled>
+                                    <label for="makesense1" style="margin-right: 10px; <?php if($tq1 == "合理") echo "color: blue"; ?>">合理</label>
+
+                                    <input type="radio" id="nonsense1" name="tq1" value="不合理" <?php if($tq1 == "不合理") echo "checked"; ?> disabled>
+                                    <label for="nonsense1" style="margin-right: 10px; <?php if($tq1 == "不合理") echo "color: blue"; ?>">不合理</label><br></br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="housing_type" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">居家環境：</span>
+                                    </label>
+
+                                    <input type="radio" id="makesense2" name="tq2" value="佳" <?php if($tq2 == "佳") echo "checked"; ?> disabled>
+                                    <label for="makesense2" style="margin-right: 10px; <?php if($tq2 == "佳") echo "color: blue"; ?>">佳</label>
+
+                                    <input type="radio" id="soso2" name="tq2" value="適中" <?php if($tq2 == "適中") echo "checked"; ?> disabled>
+                                    <label for="soso2" style="margin-right: 10px; <?php if($tq2 == "適中") echo "color: blue"; ?>">適中</label>
+
+                                    <input type="radio" id="nonsense2" name="tq2" value="欠佳" <?php if($tq2 == "欠佳") echo "checked"; ?> disabled>
+                                    <label for="nonsense2" style="margin-right: 10px; <?php if($tq2 == "欠佳") echo "color: blue"; ?>">欠佳</label>
+
+                                    <label for="tq2_detail"><span style="color: black; font-weight: bold;">說明：</span></label>
+                                    <input type="text" id="tq2_detail" name="tq2_detail " value="<?php echo $tq2_detail; ?>" class="underline-input" readonly><br></br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="housing_type" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">生活設施：</span>
+                                    </label>
+
+                                    <input type="radio" id="makesense3" name="tq3" value="佳" <?php if($tq3 == "佳") echo "checked"; ?> disabled>
+                                    <label for="makesense3" style="margin-right: 10px; <?php if($tq3 == "佳") echo "color: blue"; ?>">佳</label>
+
+                                    <input type="radio" id="soso3" name="tq3" value="適中" <?php if($tq3 == "適中") echo "checked"; ?> disabled>
+                                    <label for="soso3" style="margin-right: 10px; <?php if($tq3 == "適中") echo "color: blue"; ?>">適中</label>
+
+                                    <input type="radio" id="nonsense3" name="tq3" value="欠佳" <?php if($tq3 == "欠佳") echo "checked"; ?> disabled>
+                                    <label for="nonsense3" style="margin-right: 10px; <?php if($tq3 == "欠佳") echo "color: blue"; ?>">欠佳</label>
+
+                                    <label for="tq3_detail"><span style="color: black; font-weight: bold;">說明：</span></label>
+                                    <input type="text" id="tq3_detail" name="tq3_detail" value="<?php echo $tq3_detail; ?>" class="underline-input" readonly><br></br>
+                                </div>
+                                
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="housing_type" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">訪視現況：</span>
+                                    </label>
+
+                                    <input type="radio" id="makesense4" name="tq4" value="生活規律" <?php if($tq4 == "生活規律") echo "checked"; ?> disabled>
+                                    <label for="makesense4" style="margin-right: 10px; <?php if($tq4 == "生活規律") echo "color: blue"; ?>">生活規律</label>
+
+                                    <input type="radio" id="soso4" name="tq4" value="適中" <?php if($tq4 == "適中") echo "checked"; ?> disabled>
+                                    <label for="soso4" style="margin-right: 10px; <?php if($tq4 == "適中") echo "color: blue"; ?>">適中</label>
+
+                                    <input type="radio" id="nonsense4" name="tq4" value="待加強" <?php if($tq4 == "待加強") echo "checked"; ?> disabled>
+                                    <label for="nonsense4" style="margin-right: 10px; <?php if($tq4 == "待加強") echo "color: blue"; ?>">待加強</label>
+
+                                    <label for="tq4_detail"><span style="color: black; font-weight: bold;">說明：</span></label>
+                                    <input type="text" id="tq4_detail" name="tq4_detail" value="<?php echo $tq4_detail; ?>" class="underline-input" readonly><br></br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                    <label for="housing_type" style="margin-right: 10px;">
+                                        <span style="color: black; font-weight: bold;">主客相處：</span>
+                                    </label>
+
+                                    <input type="radio" id="makesense5" name="tq5" value="和睦" <?php if($tq5 == "和睦") echo "checked"; ?> disabled>
+                                    <label for="makesense5" style="margin-right: 10px; <?php if($tq5 == "和睦") echo "color: blue"; ?>">和睦</label>
+
+                                    <input type="radio" id="nonsense5" name="tq5" value="欠佳" <?php if($tq5 == "欠佳") echo "checked"; ?> disabled>
+                                    <label for="nonsense5" style="margin-right: 10px; <?php if($tq5 == "欠佳") echo "color: blue"; ?>">欠佳</label><br></br>
+                                </div>
+                                
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                <label for="housing_type" style="margin-right: 10px;">
+                                    <span style="color: black; font-weight: bold;">訪視結果：</span>
+                                </label>
+
+                                
+
+                                    <input type="radio" id="makesense6" name="tq6" value="整體賃居狀況良好" <?php if($tq6 == "整體賃居狀況良好") echo "checked"; ?> disabled>
+                                    <label for="makesense6" style="margin-right: 10px; <?php if($tq6 == "整體賃居狀況良好") echo "color: blue"; ?>">整體賃居狀況良好</label>
+
+                                    <input type="radio" id="soso6" name="tq6" value="聯繫家長關注" <?php if($tq6 == "聯繫家長關注") echo "checked"; ?> disabled>
+                                    <label for="soso6" style="margin-right: 10px; <?php if($tq6 == "聯繫家長關注") echo "color: blue"; ?>">聯繫家長關注</label>
+
+                                    <input type="radio" id="nonsense6" name="tq6" value="安全堪慮請協助" <?php if($tq6 == "安全堪慮請協助") echo "checked"; ?> disabled>
+                                    <label for="nonsense6" style="margin-right: 10px; <?php if($tq6 == "安全堪慮請協助") echo "color: blue"; ?>">安全堪慮請協助</label>
+
+                                    <input type="radio" id="else6" name="tq6" value="其他" <?php if($tq6 == "其他") echo "checked"; ?> disabled>
+                                    <label for="else6" style="margin-right: 10px; <?php if($tq6 == "其他") echo "color: blue"; ?>">其他</label>
+
+                                    <label for="tq6_detail"><span style="color: black; font-weight: bold;">說明：</span></label>
+                                    <input type="text" id="tq6_detail" name="tq6_detail" value="<?php echo $tq6_detail; ?>" class="underline-input" readonly><br></br>
+                                </div>
+
+                                <div class="form-row" style="display: flex; align-items: center;">
+
+                                    <label for="tq7"><span style="color: black; font-weight: bold;">其他記載或建議事項：</span></label>
+                                    <input type="text" id="tq7" name="tq7" value="<?php echo $tq7; ?>" class="underline-input" readonly><br></br>
+
+                                </div>
+                                <div class="form-row" style="display: flex; align-items: center;">
+                                <label for="title"><span style="color: black; font-weight: bold; ">關懷宣導項目(懇請導師賃居訪視時多與關懷叮嚀)：</span></label><br>
+                                
+
+                                    <input type="radio" id="traffic" name="tq8_1" value="交通安全" <?php if($tq8_1 == "交通安全") echo "checked"; ?> disabled>
+                                    <label for="traffic" style="margin-right: 10px; <?php if($tq8_1 == "交通安全") echo "color: blue"; ?>">交通安全</label>
+
+                                    <input type="radio" id="nosmoke" name="tq8_2" value="拒絕菸害" <?php if($tq8_2 == "拒絕菸害") echo "checked"; ?> disabled>
+                                    <label for="nosmoke" style="margin-right: 10px; <?php if($tq8_2 == "拒絕菸害") echo "color: blue"; ?>">拒絕菸害</label>
+
+                                    <input type="radio" id="nodrug" name="tq8_3" value="拒絕毒品" <?php if($tq8_3 == "拒絕毒品") echo "checked"; ?> disabled>
+                                    <label for="nodrug" style="margin-right: 10px; <?php if($tq8_3 == "拒絕毒品") echo "color: blue"; ?>">拒絕毒品</label>
+
+                                    <input type="radio" id="nomosquito" name="tq8_4" value="登革熱防治" <?php if($tq8_4 == "登革熱防治") echo "checked"; ?> disabled>
+                                    <label for="nomosquito" style="margin-right: 10px; <?php if($tq8_4 == "登革熱防治") echo "color: blue"; ?>">登革熱防治</label>
+
+                                    <input type="radio" id="else8" name="tq8_5" value="其他" <?php if($tq8_5 == "其他") echo "checked"; ?> disabled>
+                                    <label for="else8" style="margin-right: 10px; <?php if($tq8_5 == "其他") echo "color: blue"; ?>">其他</label>
+
+                                    <label for="tq8_detail"><span style="color: black; font-weight: bold;">說明：</span></label>
+                                    <input type="text" id="tq8_detail" name="tq8_detail" value="<?php echo $tq8_detail; ?>" class="underline-input" readonly><br></br>
+                                </div>
+                                </div>
+                            </form>
                         
-                        <label for="deposit"><span style="color: black; font-weight: bold;">押金：</span></label>
-                        <input type="text" id="deposit" name="deposit" value="<?php echo $deposit; ?>" class="underline-input" readonly>
-
-                        <label for="Q0" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">是否推薦其他同學租賃？</span>
-                        </label>
-
-                        <input type="radio" id="yes0" name="Q0" value="是" <?php if($q0 == "是") echo "checked"; ?> disabled>
-                        <label for="yes0" style="margin-right: 10px; <?php if($q0 == "是") echo "color: blue"; ?>">是</label>
-
-                        <input type="radio" id="no0" name="Q0" value="否" <?php if($q1 == "否") echo "checked"; ?> disabled>
-                        <label for="no0" style="margin-right: 10px; <?php if($q0 == "否") echo "color: blue"; ?>">否</label><br><br>
-                    </div>
-
-                    <p></p>
-                    <label for="title"><span style="color: black; font-weight: bold; font-size: 30px;">賃居安全自主管理檢視資料</span></label><br>
-                    <p></p>
-
-                    <div class="form-row">
-                        <label for="Q1" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">租賃處所消防設備是否符合標準：</span>
-                        </label>
-
-                        <input type="radio" id="yes1" name="Q1" value="是" <?php if($q1 == "是") echo "checked"; ?> disabled>
-                        <label for="yes1" style="margin-right: 10px; <?php if($q1 == "是") echo "color: blue"; ?>">是</label>
-
-                        <input type="radio" id="no1" name="Q1" value="否" <?php if($q1 == "否") echo "checked"; ?> disabled>
-                        <label for="no1" style="margin-right: 10px; <?php if($q1 == "否") echo "color: blue"; ?>">否</label><br><br>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="title" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">有火災警報器：</span>
-                        </label>
-
-                        <input type="radio" id="yes2" name="Q2" value="是" <?php if($q2 == "是") echo "checked"; ?> disabled>
-                        <label for="yes2" style="margin-right: 10px; <?php if($q2 == "是") echo "color: blue"; ?>">是</label>
-
-                        <input type="radio" id="no2" name="Q2" value="否" <?php if($q2 == "否") echo "checked"; ?> disabled>
-                        <label for="no2" style="margin-right: 10px; <?php if($q2 == "否") echo "color: blue"; ?>">否</label><br><br>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="title" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">有消防栓、滅火器：</span>
-                        </label>
-
-                        <input type="radio" id="yes3" name="Q3" value="是" <?php if($q3 == "是") echo "checked"; ?> disabled>
-                        <label for="yes3" style="margin-right: 10px; <?php if($q3 == "是") echo "color: blue"; ?>">是</label>
-
-                        <input type="radio" id="no3" name="Q3" value="否" <?php if($q3 == "否") echo "checked"; ?> disabled>
-                        <label for="no3" style="margin-right: 10px; <?php if($q3 == "否") echo "color: blue"; ?>">否</label><br><br>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="title" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">有防火避難方向標示、逃生設備：</span>
-                        </label>
-
-                        <input type="radio" id="yes4" name="Q4" value="是" <?php if($q4 == "是") echo "checked"; ?> disabled>
-                        <label for="yes4" style="margin-right: 10px; <?php if($q4 == "是") echo "color: blue"; ?>">是</label>
-
-                        <input type="radio" id="no4" name="Q4" value="否" <?php if($q4 == "否") echo "checked"; ?> disabled>
-                        <label for="no4" style="margin-right: 10px; <?php if($q4 == "否") echo "color: blue"; ?>">否</label><br><br>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="title" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">房東或租賃處所是否有投保火災保險：</span>
-                        </label>
-
-                        <input type="radio" id="yes5" name="Q5" value="是" <?php if($q5 == "是") echo "checked"; ?> disabled>
-                        <label for="yes5" style="margin-right: 10px; <?php if($q5 == "是") echo "color: blue"; ?>">是</label>
-
-                        <input type="radio" id="no5" name="Q5" value="否" <?php if($q5 == "否") echo "checked"; ?> disabled>
-                        <label for="no5" style="margin-right: 10px; <?php if($q5 == "否") echo "color: blue"; ?>">否</label><br><br>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="title" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">電線走火是否為套管走火或有整齊固定：</span>
-                        </label>
-
-                        <input type="radio" id="yes6" name="Q6" value="是" <?php if($q6 == "是") echo "checked"; ?> disabled>
-                        <label for="yes6" style="margin-right: 10px; <?php if($q6 == "是") echo "color: blue"; ?>">是</label>
-
-                        <input type="radio" id="no6" name="Q6" value="否" <?php if($q6 == "否") echo "checked"; ?> disabled>
-                        <label for="no6" style="margin-right: 10px; <?php if($q6 == "否") echo "color: blue"; ?>">否</label><br><br>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="title" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">大樓出入口或主要出口是否有鐵捲門或鐵柵門：</span>
-                        </label>
-
-                        <input type="radio" id="yes7" name="Q7" value="是" <?php if($q7 == "是") echo "checked"; ?> disabled>
-                        <label for="yes7" style="margin-right: 10px; <?php if($q7 == "是") echo "color: blue"; ?>">是</label>
-
-                        <input type="radio" id="no7" name="Q7" value="否" <?php if($q7 == "否") echo "checked"; ?> disabled>
-                        <label for="no7" style="margin-right: 10px; <?php if($q7 == "否") echo "color: blue"; ?>">否</label><br><br>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="title" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">租賃處所是否有公安檢查合格或其他相關證明：</span>
-                        </label>
-
-                        <input type="radio" id="yes8" name="Q8" value="是" <?php if($q8 == "是") echo "checked"; ?> disabled>
-                        <label for="yes8" style="margin-right: 10px; <?php if($q8 == "是") echo "color: blue"; ?>">是</label>
-
-                        <input type="radio" id="no8" name="Q8" value="否" <?php if($q8 == "否") echo "checked"; ?> disabled>
-                        <label for="no8" style="margin-right: 10px; <?php if($q8 == "否") echo "color: blue"; ?>">否</label><br><br>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="title" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">是否有對外窗戶或通風口：</span>
-                        </label>
-
-                        <input type="radio" id="yes9" name="Q9" value="是" <?php if($q9 == "是") echo "checked"; ?> disabled>
-                        <label for="yes9" style="margin-right: 10px; <?php if($q9 == "是") echo "color: blue"; ?>">是</label>
-
-                        <input type="radio" id="no9" name="Q9" value="否" <?php if($q9 == "否") echo "checked"; ?> disabled>
-                        <label for="no9" style="margin-right: 10px; <?php if($q9 == "否") echo "color: blue"; ?>">否</label><br><br>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="title" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">房間內是否有廚房、瓦斯爐具：</span>
-                        </label>
-
-                        <input type="radio" id="yes10" name="Q10" value="是" <?php if($q10 == "是") echo "checked"; ?> disabled>
-                        <label for="yes10" style="margin-right: 10px; <?php if($q10 == "是") echo "color: blue"; ?>">是</label>
-
-                        <input type="radio" id="no10" name="Q10" value="否" <?php if($q10 == "否") echo "checked"; ?> disabled>
-                        <label for="no10" style="margin-right: 10px; <?php if($q10 == "否") echo "color: blue"; ?>">否</label><br><br>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="title" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">房間是否設置簡易型瓦斯警報器：</span>
-                        </label>
-
-                        <input type="radio" id="yes11" name="Q11" value="是" <?php if($q11 == "是") echo "checked"; ?> disabled>
-                        <label for="yes11" style="margin-right: 10px; <?php if($q11 == "是") echo "color: blue"; ?>">是</label>
-
-                        <input type="radio" id="no11" name="Q11" value="否" <?php if($q11 == "否") echo "checked"; ?> disabled>
-                        <label for="no11" style="margin-right: 10px; <?php if($q11 == "否") echo "color: blue"; ?>">否</label><br><br>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="title" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">房間內是否有配置飲水機：</span>
-                        </label>
-
-                        <input type="radio" id="yes12" name="Q12" value="是" <?php if($q12 == "是") echo "checked"; ?> disabled>
-                        <label for="yes12" style="margin-right: 10px; <?php if($q12 == "是") echo "color: blue"; ?>">是</label>
-
-                        <input type="radio" id="no12" name="Q12" value="否" <?php if($q12 == "否") echo "checked"; ?> disabled>
-                        <label for="no12" style="margin-right: 10px; <?php if($q12 == "否") echo "color: blue"; ?>">否</label><br><br>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="title" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">租賃處所附近生活機能良好：</span>
-                        </label>
-
-                        <input type="radio" id="yes13" name="Q13" value="是" <?php if($q13 == "是") echo "checked"; ?> disabled>
-                        <label for="yes13" style="margin-right: 10px; <?php if($q13 == "是") echo "color: blue"; ?>">是</label>
-
-                        <input type="radio" id="no13" name="Q13" value="否" <?php if($q13 == "否") echo "checked"; ?> disabled>
-                        <label for="no13" style="margin-right: 10px; <?php if($q13 == "否") echo "color: blue"; ?>">否</label><br><br>
-                    </div>
-                    
-                    <label for="title"><span style="color: black; font-weight: bold; font-size: 30px;">環境及作息評估(導師填寫)</span></label><br>
-                    <p></p>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="housing_type" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">押金要求：</span>
-                        </label>
-
-                        <input type="radio" id="makesense" name="tq0" value="合理" <?php if($tq0 == "合理") echo "checked"; ?> disabled>
-                        <label for="makesense" style="margin-right: 10px; <?php if($tq0 == "合理") echo "color: blue"; ?>">合理</label>
-
-                        <input type="radio" id="nonsense" name="tq0" value="不合理(兩個月以上租金)" <?php if($tq0 == "不合理(兩個月以上租金)") echo "checked"; ?> disabled>
-                        <label for="nonsense" style="margin-right: 10px; <?php if($tq0 == "不合理(兩個月以上租金)") echo "color: blue"; ?>">不合理(兩個月以上租金)</label>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="housing_type" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">水電費要求：</span>
-                        </label>
-
-                        <input type="radio" id="makesense1" name="tq1" value="合理" <?php if($tq1 == "合理") echo "checked"; ?> disabled>
-                        <label for="makesense1" style="margin-right: 10px; <?php if($tq1 == "合理") echo "color: blue"; ?>">合理</label>
-
-                        <input type="radio" id="nonsense1" name="tq1" value="不合理" <?php if($tq1 == "不合理") echo "checked"; ?> disabled>
-                        <label for="nonsense1" style="margin-right: 10px; <?php if($tq1 == "不合理") echo "color: blue"; ?>">不合理</label>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="housing_type" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">居家環境：</span>
-                        </label>
-
-                        <input type="radio" id="makesense2" name="tq2" value="佳" <?php if($tq2 == "佳") echo "checked"; ?> disabled>
-                        <label for="makesense2" style="margin-right: 10px; <?php if($tq2 == "佳") echo "color: blue"; ?>">佳</label>
-
-                        <input type="radio" id="soso2" name="tq2" value="適中" <?php if($tq2 == "適中") echo "checked"; ?> disabled>
-                        <label for="soso2" style="margin-right: 10px; <?php if($tq2 == "適中") echo "color: blue"; ?>">適中</label>
-
-                        <input type="radio" id="nonsense2" name="tq2" value="欠佳" <?php if($tq2 == "欠佳") echo "checked"; ?> disabled>
-                        <label for="nonsense2" style="margin-right: 10px; <?php if($tq2 == "欠佳") echo "color: blue"; ?>">欠佳</label>
-
-                        <label for="tq2_detail"><span style="color: black; font-weight: bold;">說明：</span></label>
-                        <input type="text" id="tq2_detail" name="tq2_detail " value="<?php echo $tq2_detail; ?>" class="underline-input" readonly>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="housing_type" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">生活設施：</span>
-                        </label>
-
-                        <input type="radio" id="makesense3" name="tq3" value="佳" <?php if($tq3 == "佳") echo "checked"; ?> disabled>
-                        <label for="makesense3" style="margin-right: 10px; <?php if($tq3 == "佳") echo "color: blue"; ?>">佳</label>
-
-                        <input type="radio" id="soso3" name="tq3" value="適中" <?php if($tq3 == "適中") echo "checked"; ?> disabled>
-                        <label for="soso3" style="margin-right: 10px; <?php if($tq3 == "適中") echo "color: blue"; ?>">適中</label>
-
-                        <input type="radio" id="nonsense3" name="tq3" value="欠佳" <?php if($tq3 == "欠佳") echo "checked"; ?> disabled>
-                        <label for="nonsense3" style="margin-right: 10px; <?php if($tq3 == "欠佳") echo "color: blue"; ?>">欠佳</label>
-
-                        <label for="tq3_detail"><span style="color: black; font-weight: bold;">說明：</span></label>
-                        <input type="text" id="tq3_detail" name="tq3_detail" value="<?php echo $tq3_detail; ?>" class="underline-input" readonly>
-                    </div>
-                    
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="housing_type" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">訪視現況：</span>
-                        </label>
-
-                        <input type="radio" id="makesense4" name="tq4" value="生活規律" <?php if($tq4 == "生活規律") echo "checked"; ?> disabled>
-                        <label for="makesense4" style="margin-right: 10px; <?php if($tq4 == "生活規律") echo "color: blue"; ?>">生活規律</label>
-
-                        <input type="radio" id="soso4" name="tq4" value="適中" <?php if($tq4 == "適中") echo "checked"; ?> disabled>
-                        <label for="soso4" style="margin-right: 10px; <?php if($tq4 == "適中") echo "color: blue"; ?>">適中</label>
-
-                        <input type="radio" id="nonsense4" name="tq4" value="待加強" <?php if($tq4 == "待加強") echo "checked"; ?> disabled>
-                        <label for="nonsense4" style="margin-right: 10px; <?php if($tq4 == "待加強") echo "color: blue"; ?>">待加強</label>
-
-                        <label for="tq4_detail"><span style="color: black; font-weight: bold;">說明：</span></label>
-                        <input type="text" id="tq4_detail" name="tq4_detail" value="<?php echo $tq4_detail; ?>" class="underline-input" readonly>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-                        <label for="housing_type" style="margin-right: 10px;">
-                            <span style="color: black; font-weight: bold;">主客相處：</span>
-                        </label>
-
-                        <input type="radio" id="makesense5" name="tq5" value="和睦" <?php if($tq5 == "和睦") echo "checked"; ?> disabled>
-                        <label for="makesense5" style="margin-right: 10px; <?php if($tq5 == "和睦") echo "color: blue"; ?>">和睦</label>
-
-                        <input type="radio" id="nonsense5" name="tq5" value="欠佳" <?php if($tq5 == "欠佳") echo "checked"; ?> disabled>
-                        <label for="nonsense5" style="margin-right: 10px; <?php if($tq5 == "欠佳") echo "color: blue"; ?>">欠佳</label>
-                    </div>
-
-                    <label for="title"><span style="color: black; font-weight: bold; font-size: 30px;">訪視結果(導師填寫)：</span></label><br>
-                    <p></p>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-
-                        <input type="radio" id="makesense6" name="tq6" value="整體賃居狀況良好" <?php if($tq6 == "整體賃居狀況良好") echo "checked"; ?> disabled>
-                        <label for="makesense6" style="margin-right: 10px; <?php if($tq6 == "整體賃居狀況良好") echo "color: blue"; ?>">整體賃居狀況良好</label>
-
-                        <input type="radio" id="soso6" name="tq6" value="聯繫家長關注" <?php if($tq6 == "聯繫家長關注") echo "checked"; ?> disabled>
-                        <label for="soso6" style="margin-right: 10px; <?php if($tq6 == "聯繫家長關注") echo "color: blue"; ?>">聯繫家長關注</label>
-
-                        <input type="radio" id="nonsense6" name="tq6" value="安全堪慮請協助" <?php if($tq6 == "安全堪慮請協助") echo "checked"; ?> disabled>
-                        <label for="nonsense6" style="margin-right: 10px; <?php if($tq6 == "安全堪慮請協助") echo "color: blue"; ?>">安全堪慮請協助</label>
-
-                        <input type="radio" id="else6" name="tq6" value="其他" <?php if($tq6 == "其他") echo "checked"; ?> disabled>
-                        <label for="else6" style="margin-right: 10px; <?php if($tq6 == "其他") echo "color: blue"; ?>">其他</label>
-
-                        <label for="tq6_detail"><span style="color: black; font-weight: bold;">說明：</span></label>
-                        <input type="text" id="tq6_detail" name="tq6_detail" value="<?php echo $tq6_detail; ?>" class="underline-input" readonly>
-                    </div>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-
-                        <label for="tq7"><span style="color: black; font-weight: bold;">其他記載或建議事項：</span></label>
-                        <input type="text" id="tq7" name="tq7" value="<?php echo $tq7; ?>" class="underline-input" readonly>
-
-                    </div>
-
-                    <label for="title"><span style="color: black; font-weight: bold; font-size: 30px;">關懷宣導項目(懇請導師賃居訪視時多與關懷叮嚀)：</span></label><br>
-                    <p></p>
-
-                    <div class="form-row" style="display: flex; align-items: center;">
-
-                        <input type="radio" id="traffic" name="tq8_1" value="交通安全" <?php if($tq8_1 == "交通安全") echo "checked"; ?> disabled>
-                        <label for="traffic" style="margin-right: 10px; <?php if($tq8_1 == "交通安全") echo "color: blue"; ?>">交通安全</label>
-
-                        <input type="radio" id="nosmoke" name="tq8_2" value="拒絕菸害" <?php if($tq8_2 == "拒絕菸害") echo "checked"; ?> disabled>
-                        <label for="nosmoke" style="margin-right: 10px; <?php if($tq8_2 == "拒絕菸害") echo "color: blue"; ?>">拒絕菸害</label>
-
-                        <input type="radio" id="nodrug" name="tq8_3" value="拒絕毒品" <?php if($tq8_3 == "拒絕毒品") echo "checked"; ?> disabled>
-                        <label for="nodrug" style="margin-right: 10px; <?php if($tq8_3 == "拒絕毒品") echo "color: blue"; ?>">拒絕毒品</label>
-
-                        <input type="radio" id="nomosquito" name="tq8_4" value="登革熱防治" <?php if($tq8_4 == "登革熱防治") echo "checked"; ?> disabled>
-                        <label for="nomosquito" style="margin-right: 10px; <?php if($tq8_4 == "登革熱防治") echo "color: blue"; ?>">登革熱防治</label>
-
-                        <input type="radio" id="else8" name="tq8_5" value="其他" <?php if($tq8_5 == "其他") echo "checked"; ?> disabled>
-                        <label for="else8" style="margin-right: 10px; <?php if($tq8_5 == "其他") echo "color: blue"; ?>">其他</label>
-
-                        <label for="tq8_detail"><span style="color: black; font-weight: bold;">說明：</span></label>
-                        <input type="text" id="tq8_detail" name="tq8_detail" value="<?php echo $tq8_detail; ?>" class="underline-input" readonly>
-                    </div>
-                </form>
+                        <?php }?>
             </div>
-            <?php }?>
         </div>
         
         <!-- Footer-->
