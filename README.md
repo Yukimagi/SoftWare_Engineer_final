@@ -67,3 +67,18 @@ try{
 ##### PHP 版本： 5.6.30
 #### ●phpMyAdmin:
 ##### 版本資訊: 4.6.6
+
+## 私密設定與 API Key
+
+先在供應商管理頁撤銷曾經公開的憑證；刪除程式碼或 Git 歷史不會撤銷憑證。只使用你有權限且仍在使用的專案，已停權或不再使用的 Google 專案不要建立替代 key。
+
+1. 複製 `.env.example` 為 `.env`，用本機編輯器填入自己的值；不要把真實值寫進程式碼、README、前端 bundle 或截圖。
+2. `.env` 不會自動被所有程式載入。已有 `load_dotenv()` 的 Python 入口會依原設定讀取；其他入口先將變數載入目前 shell，再啟動程式。
+3. Bash（在專案根目錄）：`set -a; . ./.env; set +a`。PowerShell 可用 `$env:VARIABLE_NAME = Read-Host "Private value"` 在目前工作階段設定；請勿在指令歷史直接貼入金鑰。不要輸出或記錄環境變數的值。
+4. 每個子專案有自己的 `.env.example` 時，在相同資料夾複製為 `.env`；保持原先執行目錄。Production 使用部署平台的 private environment/secret 設定。
+
+這個專案使用 MySQL 帳密，不需要供應商 API key。請由自己的資料庫管理員提供最小權限帳號與密碼，於 PHP/Web server 環境填入 `DB_PASSWORD`。不要把 .env 放入可下載的 Web 目錄；PHP 不會自動解析 .env，須由服務管理器／部署平台注入變數。既有 host/user/database 行為保留，應另由管理員檢查帳號權限並輪替暴露密碼。
+
+### 提交前檢查
+
+安裝 pre-commit 後執行 `pre-commit install`。本專案使用 Gitleaks v8.30.1，輸出全部遮蔽，不驗證金鑰有效性。完整歷史可執行 `gitleaks git --redact=100 --log-opts="--all --full-history -m" .`；目前檔案可執行 `gitleaks dir --redact=100 .`。GitHub Actions 使用相同固定版本及 checksum。公開 Firebase client config 的規則例外僅限該類 config 路徑與 current_key 欄位，不能當成 restrictions 已檢查或憑證已撤銷的證明。
